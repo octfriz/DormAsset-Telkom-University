@@ -688,6 +688,7 @@ export function PosSrClient({
         open={qcTarget !== null}
         onClose={() => setQcTarget(null)}
         maxWidthClass="max-w-3xl"
+        disableLightDismiss
         title={
           qcTarget
             ? qcTarget.stage === "AWAL"

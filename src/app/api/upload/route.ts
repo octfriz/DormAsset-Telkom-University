@@ -7,12 +7,35 @@ import { getCurrentUser } from "@/lib/auth";
 const ALLOWED_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/jpg": "jpg",
+  "image/pjpeg": "jpg",
+  "image/jfif": "jpg",
   "image/png": "png",
+  "image/x-png": "png",
   "image/webp": "webp",
   "image/gif": "gif",
+  "image/avif": "avif",
+  "image/bmp": "bmp",
+  "image/x-ms-bmp": "bmp",
+  "image/heic": "heic",
+  "image/heic-sequence": "heic",
+  "image/heif": "heif",
+  "image/heif-sequence": "heif",
 };
 
-const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+const ALLOWED_EXTENSIONS: Record<string, string> = {
+  ".jpg": "jpg",
+  ".jpeg": "jpg",
+  ".jfif": "jpg",
+  ".png": "png",
+  ".webp": "webp",
+  ".gif": "gif",
+  ".avif": "avif",
+  ".bmp": "bmp",
+  ".heic": "heic",
+  ".heif": "heif",
+};
+
+const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export async function POST(req: NextRequest) {
   try {
@@ -43,22 +66,24 @@ export async function POST(req: NextRequest) {
 
     if (file.size > MAX_BYTES) {
       return NextResponse.json(
-        { error: "Ukuran foto maksimal 5 MB." },
+        { error: "Ukuran foto maksimal 10 MB." },
         { status: 400 }
       );
     }
 
-    let ext = ALLOWED_TYPES[file.type];
+    const normalizedType = (file.type || "").split(";")[0].trim().toLowerCase();
+    let ext = ALLOWED_TYPES[normalizedType];
     if (!ext) {
-      const lowerName = file.name.toLowerCase();
-      if (lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg")) ext = "jpg";
-      else if (lowerName.endsWith(".png")) ext = "png";
-      else if (lowerName.endsWith(".webp")) ext = "webp";
+      const lowerExt = path.extname(file.name || "").toLowerCase();
+      ext = ALLOWED_EXTENSIONS[lowerExt];
     }
 
     if (!ext) {
       return NextResponse.json(
-        { error: "Format foto harus JPG, PNG, atau WEBP." },
+        {
+          error:
+            "Format foto tidak didukung. Gunakan JPG, JPEG, JFIF, PNG, WEBP, GIF, AVIF, BMP, atau HEIC.",
+        },
         { status: 400 }
       );
     }
