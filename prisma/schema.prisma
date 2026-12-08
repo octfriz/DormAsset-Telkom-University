@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String   @id @default(uuid())
+  nim                 String   @unique
+  fullName            String   @map("full_name")
+  emailSso            String   @unique @map("email_sso")
+  role                String   // STUDENT | SENIOR_RESIDENT | ADMIN
+  dormBuilding        String   @map("dorm_building")
+  roomNumber          String   @map("room_number")
+  whatsappNumber      String   @map("whatsapp_number")
+  trustScore          Float    @default(5.0) @map("trust_score")
+  totalCompletedLoans Int      @default(0) @map("total_completed_loans")
+  isClearanceLocked   Boolean  @default(false) @map("is_clearance_locked")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  assets            Asset[]
+  borrowedLoans     Loan[]           @relation("BorrowerLoans")
+  ownedLoans        Loan[]           @relation("OwnerLoans")
+  qcInspections     QcInspection[]
+  reportedIncidents IncidentReport[] @relation("ReporterIncidents")
+  assignedIncidents IncidentReport[] @relation("AssignedSrIncidents")
+  givenReviews      Review[]         @relation("ReviewerReviews")
+  receivedReviews   Review[]         @relation("TargetReviews")
+  helpTickets       HelpTicket[]
+
+  @@map("users")
+}
+
+model Asset {
+  id               String   @id @default(uuid())
+  ownerId          String   @map("owner_id")
+  owner            User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name             String
+  category         String
+  riskTier         String   @map("risk_tier") // UMUM | ELEKTRONIK
+  conditionInitial String   @map("condition_initial")
+  defectNotes      String?  @map("defect_notes")
+  maxDurationHours Int      @default(24) @map("max_duration_hours")
+  photoUrl         String   @map("photo_url")
+  status           String   @default("TERSEDIA") // TERSEDIA | SEDANG_DIPINJAM | PERLU_PERBAIKAN | NONAKTIF
+  dormBuilding     String   @map("dorm_building")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  loans Loan[]
+
+  @@map("assets")
+}
+
+model Loan {
+  id               String    @id @default(uuid())
+  assetId          String    @map("asset_id")
+  asset            Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  borrowerId       String    @map("borrower_id")
+  borrower         User      @relation("BorrowerLoans", fields: [borrowerId], references: [id])
+  ownerId          String    @map("owner_id")
+  owner            User      @relation("OwnerLoans", fields: [ownerId], references: [id])
+  tierPath         String    @map("tier_path") // MANDIRI | MIDMAN_SR
+  purpose          String
+  startTime        DateTime  @map("start_time")
+  dueTime          DateTime  @map("due_time")
+  returnedAt       DateTime? @map("returned_at")
+  status           String    @default("MENUNGGU_PERSETUJUAN")
+  handoverPhotoUrl String?   @map("handover_photo_url")
+  returnPhotoUrl   String?   @map("return_photo_url")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  qcInspections   QcInspection[]
+  incidentReports IncidentReport[]
+  reviews         Review[]
+
+  @@map("loans")
+}
+
+model QcInspection {
+  id                String   @id @default(uuid())
+  loanId            String   @map("loan_id")
+  loan              Loan     @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  srInspectorId     String   @map("sr_inspector_id")
+  srInspector       User     @relation(fields: [srInspectorId], references: [id])
+  stage             String   // AWAL | AKHIR
+  checkPhysicalBody Boolean  @map("check_physical_body")
+  checkCablePower   Boolean  @map("check_cable_power")
+  checkCompleteness Boolean  @map("check_completeness")
+  qcPhotoUrl        String   @map("qc_photo_url")
+  result            String   // LOLOS | GAGAL
+  notes             String?
+  inspectedAt       DateTime @default(now()) @map("inspected_at")
+
+  @@map("qc_inspections")
+}
+
+model IncidentReport {
+  id               String   @id @default(uuid())
+  loanId           String?  @map("loan_id")
+  loan             Loan?    @relation(fields: [loanId], references: [id])
+  reporterId       String   @map("reporter_id")
+  reporter         User     @relation("ReporterIncidents", fields: [reporterId], references: [id])
+  assignedSrId     String?  @map("assigned_sr_id")
+  assignedSr       User?    @relation("AssignedSrIncidents", fields: [assignedSrId], references: [id])
+  issueType        String   @map("issue_type") // RUSAK | HILANG | TERLAMBAT
+  description      String
+  evidencePhotoUrl String?  @map("evidence_photo_url")
+  resolutionStatus String   @default("OPEN") @map("resolution_status") // OPEN | IN_MEDIATION | RESOLVED | CLEARANCE_LOCKED
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@map("incident_reports")
+}
+
+model Review {
+  id           String   @id @default(uuid())
+  loanId       String   @map("loan_id")
+  loan         Loan     @relation(fields: [loanId], references: [id])
+  reviewerId   String   @map("reviewer_id")
+  reviewer     User     @relation("ReviewerReviews", fields: [reviewerId], references: [id])
+  targetUserId String   @map("target_user_id")
+  targetUser   User     @relation("TargetReviews", fields: [targetUserId], references: [id])
+  rating       Int
+  tags         String?
+  comment      String?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("reviews")
+}
+
+model HelpTicket {
+  id           String   @id @default(uuid())
+  reporterId   String   @map("reporter_id")
+  reporter     User     @relation(fields: [reporterId], references: [id])
+  dormBuilding String   @map("dorm_building")
+  topic        String
+  message      String
+  status       String   @default("DITERIMA") // DITERIMA | DITINDAKLANJUTI | SELESAI
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("help_tickets")
+}

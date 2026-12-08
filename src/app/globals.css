@@ -1,0 +1,301 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --border-default: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --telkom-red: #ED1B24;
+  --telkom-red-dark: #C41230;
+  --target-size: 24px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p, li {
+  text-wrap: pretty;
+}
+
+img, video {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+:where(a, code) {
+  overflow-wrap: anywhere;
+}
+
+/* Focus visibility following WCAG 2.4.7 & Modern Web Guidance */
+:where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--telkom-red-dark);
+  outline-offset: 2px;
+}
+
+/* Touch & pointer minimum target sizes */
+@media (pointer: coarse) {
+  :where(button, select, input:not([type="checkbox"], [type="radio"]), nav a) {
+    min-block-size: var(--target-size);
+  }
+}
+
+/* Native Modal Dialog rules (never override display unconditionally!) */
+dialog:not([open]) {
+  display: none;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  border: 1px solid var(--border-default);
+  border-radius: 0.875rem;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  padding: 0;
+  max-inline-size: min(42rem, calc(100dvw - 1.5rem));
+  max-block-size: calc(100dvh - 2rem);
+  inline-size: 100%;
+  box-shadow: 0 24px 48px -12px rgb(15 23 42 / 0.18), 0 8px 16px -6px rgb(15 23 42 / 0.08);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out, overlay 0.18s ease-out, display 0.18s ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@starting-style {
+  dialog:modal {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(15 23 42 / 0.56);
+  transition: background-color 0.18s ease-out, overlay 0.18s ease-out, display 0.18s ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@starting-style {
+  dialog::backdrop {
+    background-color: rgb(15 23 42 / 0);
+  }
+}
+
+/* Toast notification entry transition */
+.toast-item {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+}
+
+@starting-style {
+  .toast-item {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog:modal,
+  dialog::backdrop,
+  .toast-item {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Popover polyfill / native compatibility */
+[popover]:is(:popover-open, .\:popover-open) {
+  display: block;
+}
+
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+/* Accessible visually-hidden utility (skip links opt-out when focused) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Validation only after user interaction (:user-invalid + fallback) */
+.field-input {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  line-height: 1.5;
+  border: 1px solid #CBD5E1;
+  border-radius: 0.5rem;
+  background-color: #FFFFFF;
+  color: #0F172A;
+  padding: 0.625rem 0.75rem;
+  inline-size: 100%;
+  transition: border-color 0.15s ease;
+}
+
+.field-input:hover {
+  border-color: #94A3B8;
+}
+
+.field-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #DC2626;
+  background-color: #FEF2F2;
+}
+
+.field-error-msg {
+  display: none;
+  color: #DC2626;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  margin-top: 0.25rem;
+}
+
+.field-input:is(:user-invalid, .user-invalid-fallback) + .field-error-msg {
+  display: block;
+}
+
+/* Responsive Table Pattern with Container Queries */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 0.75rem;
+}
+
+.data-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.data-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background-color: #F8FAFC;
+  color: #334155;
+  font-weight: 600;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-default);
+  white-space: nowrap;
+}
+
+.data-table tbody td,
+.data-table tbody th {
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid #F1F5F9;
+  vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td,
+.data-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+@container (width < 640px) {
+  .data-table,
+  .data-table thead,
+  .data-table tbody,
+  .data-table tr,
+  .data-table th,
+  .data-table td {
+    display: block;
+  }
+
+  .data-table thead {
+    display: none;
+  }
+
+  .data-table tbody tr {
+    margin: 0.75rem;
+    border: 1px solid var(--border-default);
+    border-radius: 0.625rem;
+    background-color: #FFFFFF;
+    overflow: hidden;
+  }
+
+  .data-table tbody th {
+    background-color: #F8FAFC;
+    border-bottom: 1px solid var(--border-default);
+    font-weight: 600;
+  }
+
+  .data-table tbody td {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.625rem 0.875rem;
+  }
+
+  .data-table tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+}
+
+/* Mobile fixed bottom safe area */
+.mobile-bottom-nav {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+}
+
+/* Current tab underline using border (visible even in forced-colors mode) */
+.tab-trigger {
+  position: relative;
+  flex: none;
+}
+
+.tab-trigger[aria-selected="true"] {
+  color: var(--telkom-red-dark);
+  font-weight: 600;
+}
+
+.tab-trigger[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--telkom-red);
+}
