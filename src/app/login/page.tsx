@@ -1,17 +1,15 @@
-import { prisma } from "@/lib/prisma";
+import type { Metadata } from "next";
+import { fetchDemoUsers, serializeUser } from "@/lib/queries";
 import { LoginView } from "@/components/LoginView";
+
+export const metadata: Metadata = {
+  title: "Masuk Portal SSO",
+};
 
 export const dynamic = "force-dynamic";
 
 export default async function LoginPage() {
-  const demoUsers = await prisma.user.findMany({
-    orderBy: [{ role: "asc" }, { fullName: "asc" }],
-  });
+  const demoUsers = await fetchDemoUsers();
 
-  const serialized = demoUsers.map((u) => ({
-    ...u,
-    createdAt: u.createdAt.toISOString(),
-  }));
-
-  return <LoginView demoUsers={serialized} />;
+  return <LoginView demoUsers={demoUsers.map(serializeUser)} />;
 }

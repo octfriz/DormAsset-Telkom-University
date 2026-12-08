@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
@@ -12,6 +13,10 @@ import {
 } from "@/lib/queries";
 import { AppShell } from "@/components/AppShell";
 import { PosSrClient } from "@/components/PosSrClient";
+
+export const metadata: Metadata = {
+  title: "Pos Piket Senior Resident",
+};
 
 export const dynamic = "force-dynamic";
 

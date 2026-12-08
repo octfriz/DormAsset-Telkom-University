@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSessionUserId } from "@/lib/auth";
 import { prisma, withPrismaRetry } from "@/lib/prisma";
@@ -10,6 +11,10 @@ import {
   serializeUser,
 } from "@/lib/queries";
 import { HelpCenterClient } from "@/components/HelpCenterClient";
+
+export const metadata: Metadata = {
+  title: "Pusat Bantuan & Mediasi",
+};
 
 export const dynamic = "force-dynamic";
 

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="dormBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4252E" />
+      <stop offset="100%" stop-color="#B9112B" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#dormBg)" />
+  <rect
+    x="2.75"
+    y="2.75"
+    width="58.5"
+    height="58.5"
+    rx="15.25"
+    stroke="#FFFFFF"
+    stroke-opacity="0.22"
+    stroke-width="1.5"
+  />
+  <!-- Dorm silhouette fill for clear legibility at 16px -->
+  <path
+    d="M17 28L32 16L47 28V46C47 47.6569 45.6569 49 44 49H20C18.3431 49 17 47.6569 17 46V28Z"
+    fill="#FFFFFF"
+    fill-opacity="0.14"
+  />
+  <!-- Roof & Dorm frame matching BrandMark -->
+  <path
+    d="M13.5 30L32 14.5L50.5 30"
+    stroke="#FFFFFF"
+    stroke-width="4.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M18 27.5V46C18 47.6569 19.3431 49 21 49H43C44.6569 49 46 47.6569 46 46V27.5"
+    stroke="#FFFFFF"
+    stroke-width="4.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Asset catalog & QC bars -->
+  <path
+    d="M25 35.5H39"
+    stroke="#FFFFFF"
+    stroke-width="4"
+    stroke-linecap="round"
+  />
+  <path
+    d="M25 42H34"
+    stroke="#FFFFFF"
+    stroke-width="4"
+    stroke-linecap="round"
+  />
+</svg>
