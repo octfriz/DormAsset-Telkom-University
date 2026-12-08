@@ -3,9 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DATABASE_URL_UNPOOLED")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -142,4 +141,15 @@ model HelpTicket {
   createdAt    DateTime @default(now()) @map("created_at")
 
   @@map("help_tickets")
+}
+
+model UploadedPhoto {
+  id        String   @id @default(uuid())
+  filename  String   @unique
+  mimeType  String   @map("mime_type")
+  sizeBytes Int      @map("size_bytes")
+  data      Bytes
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("uploaded_photos")
 }

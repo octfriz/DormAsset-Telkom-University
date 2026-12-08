@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { prisma, withPrismaRetry } from "@/lib/prisma";
 
 const MIME_MAP: Record<string, string> = {
   jpg: "image/jpeg",
@@ -25,15 +26,34 @@ export async function GET(
       return NextResponse.json({ error: "Nama berkas tidak valid." }, { status: 400 });
     }
 
+    const ext = filename.split(".").pop()?.toLowerCase() ?? "png";
+    const fallbackMime = MIME_MAP[ext] ?? "application/octet-stream";
+
+    const dbPhoto = await withPrismaRetry(() =>
+      prisma.uploadedPhoto.findUnique({
+        where: { filename },
+        select: { data: true, mimeType: true },
+      })
+    ).catch(() => null);
+
+    if (dbPhoto) {
+      return new NextResponse(Buffer.from(dbPhoto.data), {
+        status: 200,
+        headers: {
+          "Content-Type": dbPhoto.mimeType || fallbackMime,
+          "Cache-Control": "public, max-age=31536000, immutable",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    }
+
     const filePath = path.join(process.cwd(), "uploads", filename);
     const data = await readFile(filePath);
-    const ext = filename.split(".").pop()?.toLowerCase() ?? "png";
-    const contentType = MIME_MAP[ext] ?? "application/octet-stream";
 
     return new NextResponse(data, {
       status: 200,
       headers: {
-        "Content-Type": contentType,
+        "Content-Type": fallbackMime,
         "Cache-Control": "public, max-age=31536000, immutable",
         "X-Content-Type-Options": "nosniff",
       },

@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { prisma } from "./prisma";
+import { prisma, withPrismaRetry } from "./prisma";
 
 export const SESSION_COOKIE_NAME = "dorm_asset_session";
 
@@ -54,8 +54,10 @@ export async function getCurrentUser() {
   const userId = verifySignedToken(raw);
   if (!userId) return null;
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-  });
+  const user = await withPrismaRetry(() =>
+    prisma.user.findUnique({
+      where: { id: userId },
+    })
+  );
   return user;
 }

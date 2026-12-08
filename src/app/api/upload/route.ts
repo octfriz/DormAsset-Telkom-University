@@ -1,8 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth";
+import { prisma, withPrismaRetry } from "@/lib/prisma";
+
+const EXT_TO_MIME: Record<string, string> = {
+  jpg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  gif: "image/gif",
+  avif: "image/avif",
+  bmp: "image/bmp",
+  heic: "image/heic",
+  heif: "image/heif",
+};
 
 const ALLOWED_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -74,7 +85,7 @@ export async function POST(req: NextRequest) {
     const normalizedType = (file.type || "").split(";")[0].trim().toLowerCase();
     let ext = ALLOWED_TYPES[normalizedType];
     if (!ext) {
-      const lowerExt = path.extname(file.name || "").toLowerCase();
+      const lowerExt = path.extname((file.name || "").trim()).toLowerCase();
       ext = ALLOWED_EXTENSIONS[lowerExt];
     }
 
@@ -88,25 +99,48 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const uploadsDir = path.join(process.cwd(), "uploads");
-    await mkdir(uploadsDir, { recursive: true });
-
     const filename = `${Date.now()}-${randomUUID().slice(0, 8)}.${ext}`;
-    const targetPath = path.join(uploadsDir, filename);
-
     const bytes = await file.arrayBuffer();
-    await writeFile(targetPath, Buffer.from(bytes));
+    const buffer = Buffer.from(bytes);
+    const mimeType = EXT_TO_MIME[ext] ?? "image/jpeg";
+
+    await withPrismaRetry(() =>
+      prisma.uploadedPhoto.create({
+        data: {
+          filename,
+          mimeType,
+          sizeBytes: buffer.length,
+          data: buffer,
+        },
+      })
+    );
 
     return NextResponse.json(
       {
         url: `/api/uploads/${filename}`,
         filename,
-        size: file.size,
+        size: buffer.length,
       },
       { status: 201 }
     );
   } catch (error) {
     console.error("Upload error:", error);
+    const errCode =
+      error && typeof error === "object" && "code" in error
+        ? String((error as { code?: unknown }).code ?? "")
+        : "";
+    if (errCode === "P2021") {
+      return NextResponse.json(
+        { error: "Tabel penyimpanan foto belum siap di database." },
+        { status: 500 }
+      );
+    }
+    if (errCode === "P1001" || errCode === "P1017") {
+      return NextResponse.json(
+        { error: "Koneksi database sedang terputus. Silakan coba lagi." },
+        { status: 503 }
+      );
+    }
     return NextResponse.json(
       { error: "Gagal menyimpan berkas foto." },
       { status: 500 }

@@ -12,6 +12,7 @@ import {
 import { useAnnouncer } from "./AnnouncerProvider";
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
+const CLOUD_SAFE_BYTES = Math.round(3.5 * 1024 * 1024); // Tetap aman di bawah batas 4.5 MB serverless
 const COMPRESS_THRESHOLD_BYTES = Math.round(1.5 * 1024 * 1024); // 1.5 MB
 const MAX_IMAGE_DIMENSION = 1600;
 const ACCEPTED_EXT_REGEX = /\.(jpg|jpeg|jfif|png|webp|gif|avif|bmp|heic|heif)$/i;
@@ -23,6 +24,31 @@ function isAcceptedImageFile(file: File): boolean {
     return true;
   }
   return ACCEPTED_EXT_REGEX.test((file.name || "").trim());
+}
+
+async function encodeCanvasJpeg(
+  bitmap: ImageBitmap,
+  maxDimension: number,
+  quality: number
+): Promise<Blob | null> {
+  const maxSide = Math.max(bitmap.width, bitmap.height);
+  const scale = maxSide > maxDimension ? maxDimension / maxSide : 1;
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(bitmap, 0, 0, width, height);
+
+  return await new Promise<Blob | null>((resolve) => {
+    canvas.toBlob(resolve, "image/jpeg", quality);
+  });
 }
 
 async function prepareUploadFile(file: File): Promise<File> {
@@ -56,29 +82,17 @@ async function prepareUploadFile(file: File): Promise<File> {
       bitmap = await createImageBitmap(file);
     }
 
-    const maxSide = Math.max(bitmap.width, bitmap.height);
-    const scale =
-      maxSide > MAX_IMAGE_DIMENSION ? MAX_IMAGE_DIMENSION / maxSide : 1;
-    const width = Math.max(1, Math.round(bitmap.width * scale));
-    const height = Math.max(1, Math.round(bitmap.height * scale));
-
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return file;
-
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fillRect(0, 0, width, height);
-    ctx.drawImage(bitmap, 0, 0, width, height);
-
-    const blob = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob(resolve, "image/jpeg", 0.85);
-    });
+    let blob = await encodeCanvasJpeg(bitmap, MAX_IMAGE_DIMENSION, 0.85);
+    if (blob && blob.size > CLOUD_SAFE_BYTES) {
+      const compact = await encodeCanvasJpeg(bitmap, 1280, 0.72);
+      if (compact && compact.size > 0 && compact.size < blob.size) {
+        blob = compact;
+      }
+    }
     if (!blob || blob.size === 0) return file;
 
     const mustConvert =
-      file.size > MAX_UPLOAD_BYTES ||
+      file.size > CLOUD_SAFE_BYTES ||
       CONVERTIBLE_EXT_REGEX.test(lowerName) ||
       mime === "image/avif" ||
       mime === "image/bmp" ||
