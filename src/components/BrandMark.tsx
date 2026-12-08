@@ -6,7 +6,7 @@ export function BrandMark({ size = "md" }: { size?: "sm" | "md" }) {
 
   return (
     <div
-      className={`${dim} rounded-xl bg-[#ED1B24] flex items-center justify-center text-white shadow-xs shrink-0`}
+      className={`${dim} rounded-xl bg-gradient-to-br from-[#F4252E] to-[#B9112B] flex items-center justify-center text-white shadow-sm ring-1 ring-inset ring-white/20 shrink-0 transition-transform duration-200 motion-reduce:transform-none group-hover:scale-105`}
       aria-hidden="true"
     >
       <svg

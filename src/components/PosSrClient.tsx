@@ -240,7 +240,11 @@ export function PosSrClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1.5 text-xs font-bold text-[#059669]">
+          <span className="inline-flex items-center gap-2 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1.5 text-xs font-bold text-[#059669]">
+            <span className="relative flex h-2 w-2" aria-hidden="true">
+              <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#059669]" />
+            </span>
             <ShieldCheck className="w-4 h-4" aria-hidden="true" />
             <span>Pos Piket Aktif ({SR_DUTY_HOURS.label})</span>
           </span>
@@ -259,9 +263,9 @@ export function PosSrClient({
       {/* SR Queue Summary KPI Strip */}
       <section
         aria-label="Ringkasan antrean Pos Senior Resident"
-        className="grid grid-cols-1 sm:grid-cols-3 gap-4"
+        className="stagger-short grid grid-cols-1 sm:grid-cols-3 gap-4"
       >
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 flex items-center justify-between gap-3">
+        <div className="dorm-card rounded-xl border border-[#E2E8F0] bg-white p-4 flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-[#64748B] uppercase tracking-wide">
               Antrean QC Awal
@@ -276,7 +280,7 @@ export function PosSrClient({
           </span>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 flex items-center justify-between gap-3">
+        <div className="dorm-card rounded-xl border border-[#E2E8F0] bg-white p-4 flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-[#64748B] uppercase tracking-wide">
               Antrean QC Kembali
@@ -291,7 +295,7 @@ export function PosSrClient({
           </span>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 flex items-center justify-between gap-3">
+        <div className="dorm-card rounded-xl border border-[#E2E8F0] bg-white p-4 flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-[#64748B] uppercase tracking-wide">
               Insiden &amp; Mediasi

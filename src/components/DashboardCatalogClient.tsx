@@ -268,9 +268,9 @@ export function DashboardCatalogClient({
       {/* 3 Compact Summary Cards */}
       <section
         aria-label="Ringkasan status peminjam"
-        className="grid grid-cols-1 md:grid-cols-3 gap-4"
+        className="stagger-short grid grid-cols-1 md:grid-cols-3 gap-4"
       >
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 flex items-center justify-between gap-3 hover:border-[#CBD5E1] transition-colors">
+        <div className="dorm-card rounded-xl border border-[#E2E8F0] bg-white p-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#2563EB] shrink-0">
               <ClipboardList className="w-5 h-5" aria-hidden="true" />
@@ -296,7 +296,7 @@ export function DashboardCatalogClient({
           </Link>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 flex items-start gap-3 hover:border-[#CBD5E1] transition-colors">
+        <div className="dorm-card rounded-xl border border-[#E2E8F0] bg-white p-4 flex items-start gap-3">
           <div className="w-10 h-10 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] flex items-center justify-center text-[#B45309] shrink-0">
             <Clock className="w-5 h-5" aria-hidden="true" />
           </div>
@@ -319,7 +319,7 @@ export function DashboardCatalogClient({
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 flex items-center justify-between gap-3 hover:border-[#CBD5E1] transition-colors">
+        <div className="dorm-card rounded-xl border border-[#E2E8F0] bg-white p-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div
               className={`w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 ${
@@ -566,7 +566,7 @@ export function DashboardCatalogClient({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {filteredAssets.map((asset) => {
+            {filteredAssets.map((asset, index) => {
               const isOwn = asset.ownerId === user.id;
               const isAvailable = asset.status === "TERSEDIA";
               const canBorrow =
@@ -575,7 +575,12 @@ export function DashboardCatalogClient({
               return (
                 <article
                   key={asset.id}
-                  className="group rounded-xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col hover:border-[#CBD5E1] hover:shadow-md transition-all"
+                  style={
+                    {
+                      "--stagger-index": Math.min(index, 6),
+                    } as React.CSSProperties
+                  }
+                  className="stagger-card dorm-card group rounded-xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col"
                 >
                   <button
                     type="button"
@@ -586,8 +591,17 @@ export function DashboardCatalogClient({
                     <img
                       src={asset.photoUrl}
                       alt={asset.name}
-                      className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200 motion-reduce:transform-none"
+                      className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-300 ease-out motion-reduce:transform-none"
                     />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-900/40 via-slate-900/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end justify-end p-2.5"
+                    >
+                      <span className="inline-flex items-center gap-1 rounded-md bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-[#0F172A] shadow-xs translate-y-1 group-hover:translate-y-0 transition-transform duration-200 motion-reduce:transform-none">
+                        <Eye className="w-3 h-3 text-[#ED1B24]" />
+                        Lihat Detail
+                      </span>
+                    </div>
                     <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
                       <AssetStatusBadge status={asset.status} />
                     </div>
@@ -668,7 +682,7 @@ export function DashboardCatalogClient({
                           type="button"
                           disabled={!canBorrow}
                           onClick={() => openBorrowModal(asset)}
-                          className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-[#ED1B24] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#C41230] disabled:bg-[#CBD5E1] disabled:text-[#475569] disabled:cursor-not-allowed min-h-[44px]"
+                          className="btn-tactile flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-[#ED1B24] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#C41230] shadow-xs hover:shadow-sm disabled:bg-[#CBD5E1] disabled:text-[#475569] disabled:shadow-none disabled:cursor-not-allowed min-h-[44px]"
                         >
                           {user.isClearanceLocked
                             ? "Clearance Terkunci"

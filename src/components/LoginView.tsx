@@ -126,10 +126,10 @@ export function LoginView({ demoUsers }: { demoUsers: UserSummary[] }) {
   };
 
   return (
-    <div className="min-h-dvh bg-[#F8FAFC] flex flex-col">
-      <header className="border-b border-[#E2E8F0] bg-white">
+    <div className="min-h-dvh login-hero-backdrop flex flex-col">
+      <header className="border-b border-[#E2E8F0] bg-white/90 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="group flex items-center gap-3">
             <BrandMark />
             <div>
               <p className="text-base font-bold text-[#0F172A] leading-tight">
@@ -152,7 +152,7 @@ export function LoginView({ demoUsers }: { demoUsers: UserSummary[] }) {
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <main className="page-reveal flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Dorm Asset Info & Tiered Inspection Overview */}
         <section className="lg:col-span-6 space-y-6">
           <div className="space-y-3">
@@ -172,8 +172,8 @@ export function LoginView({ demoUsers }: { demoUsers: UserSummary[] }) {
           </div>
 
           {/* Two-Track Flow Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-3">
+          <div className="stagger-short grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="dorm-card rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#334155]">
                   <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
@@ -194,7 +194,7 @@ export function LoginView({ demoUsers }: { demoUsers: UserSummary[] }) {
               </ol>
             </div>
 
-            <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-4 space-y-3">
+            <div className="dorm-card rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-[#FDE68A] bg-white px-2.5 py-1 text-xs font-semibold text-[#B45309]">
                   <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
@@ -271,12 +271,16 @@ export function LoginView({ demoUsers }: { demoUsers: UserSummary[] }) {
                   Peminjam, Pemilik, atau Senior Resident Midman.
                 </p>
               </div>
-              <span className="rounded-md border border-[#A7F3D0] bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-bold text-[#059669] shrink-0">
-                1-Klik Masuk
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-bold text-[#059669] shrink-0">
+                <span className="relative flex h-2 w-2" aria-hidden="true">
+                  <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#059669]" />
+                </span>
+                <span>1-Klik Masuk</span>
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="stagger-short grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {demoUsers.map((u) => {
                 const isSr = u.role === "SENIOR_RESIDENT";
                 const isLoading = loadingId === u.id;
@@ -286,7 +290,7 @@ export function LoginView({ demoUsers }: { demoUsers: UserSummary[] }) {
                     type="button"
                     disabled={loadingId !== null}
                     onClick={() => handleQuickDemo(u)}
-                    className="group text-left rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white hover:border-[#ED1B24] hover:shadow-xs p-3.5 transition-all flex flex-col justify-between gap-2"
+                    className="dorm-card btn-tactile group text-left rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white hover:border-[#ED1B24] p-3.5 flex flex-col justify-between gap-2"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">

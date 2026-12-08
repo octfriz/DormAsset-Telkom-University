@@ -258,7 +258,7 @@ export function AppShell({
           aria-hidden="true"
           className="fixed top-0 inset-x-0 z-50 h-0.5 bg-[#FEE2E2] overflow-hidden"
         >
-          <div className="h-full w-1/2 bg-[#ED1B24] motion-safe:animate-pulse" />
+          <div className="h-full w-1/2 bg-[#ED1B24] loading-bar-sweep" />
         </div>
       ) : null}
       <a
@@ -292,10 +292,10 @@ export function AppShell({
                 href={item.href}
                 onClick={() => handleNavClick(item.href)}
                 aria-current={pathname === item.href ? "page" : undefined}
-                className={`relative flex items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                className={`relative flex items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-150 ${
                   active
-                    ? "bg-[#FEF2F2] text-[#C41230] font-semibold"
-                    : "text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+                    ? "bg-[#FEF2F2] text-[#C41230] font-semibold shadow-[inset_0_0_0_1px_#FECACA]"
+                    : "text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A] hover:translate-x-0.5 motion-reduce:transform-none"
                 }`}
               >
                 {active ? (
@@ -483,7 +483,7 @@ export function AppShell({
                 {switcherOpen ? (
                   <div
                     id={switcherPanelId}
-                    className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-[#E2E8F0] bg-white shadow-xl z-50 overflow-hidden"
+                    className="popover-reveal absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-[#E2E8F0] bg-white shadow-xl z-50 overflow-hidden"
                   >
                     <div className="px-4 py-2.5 border-b border-[#E2E8F0] bg-[#F8FAFC]">
                       <p className="text-xs font-bold text-[#0F172A]">
@@ -581,7 +581,7 @@ export function AppShell({
                 {notifOpen ? (
                   <div
                     id={notifPanelId}
-                    className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-[#E2E8F0] bg-white shadow-xl z-50 overflow-hidden"
+                    className="popover-reveal absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-[#E2E8F0] bg-white shadow-xl z-50 overflow-hidden"
                   >
                     <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#E2E8F0] bg-[#F8FAFC]">
                       <span className="text-xs font-bold text-[#0F172A]">
@@ -691,7 +691,7 @@ export function AppShell({
         {/* Main Content */}
         <main
           id="main-content"
-          className="flex-1 px-4 lg:px-6 py-5 pb-24 md:pb-8 max-w-7xl w-full mx-auto space-y-5"
+          className="page-reveal flex-1 px-4 lg:px-6 py-5 pb-24 md:pb-8 max-w-7xl w-full mx-auto space-y-5"
         >
           {user.isClearanceLocked ? (
             <div

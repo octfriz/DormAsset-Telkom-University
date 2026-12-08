@@ -95,14 +95,16 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgb(15 23 42 / 0.56);
-  transition: background-color 0.18s ease-out, overlay 0.18s ease-out, display 0.18s ease-out;
+  background-color: rgb(15 23 42 / 0.54);
+  backdrop-filter: blur(3px);
+  transition: background-color 0.18s ease-out, backdrop-filter 0.18s ease-out, overlay 0.18s ease-out, display 0.18s ease-out;
   transition-behavior: allow-discrete;
 }
 
 @starting-style {
   dialog::backdrop {
     background-color: rgb(15 23 42 / 0);
+    backdrop-filter: blur(0px);
   }
 }
 
@@ -298,4 +300,130 @@ dialog::backdrop {
   position: absolute;
   inset: auto 0 0;
   border-block-end: 3px solid var(--telkom-red);
+}
+
+/* Motion & Micro-interactions (GPU compositor only, reduced-motion safe) */
+@keyframes dormFadeUp {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes dormShimmer {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 220% 0;
+  }
+}
+
+.popover-reveal {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  transition:
+    opacity 160ms ease-out,
+    translate 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@starting-style {
+  .popover-reveal {
+    opacity: 0;
+    translate: 0 -6px;
+    scale: 0.98;
+  }
+}
+
+.dorm-card {
+  transition:
+    border-color 180ms ease,
+    box-shadow 200ms ease,
+    translate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-tactile {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    scale 120ms ease;
+}
+
+.login-hero-backdrop {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(58% 45% at 12% 0%, rgb(237 27 36 / 0.065), transparent 70%),
+    radial-gradient(42% 38% at 88% 8%, rgb(245 158 11 / 0.055), transparent 70%);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .dorm-card:hover {
+    translate: 0 -3px;
+    border-color: #CBD5E1;
+    box-shadow:
+      0 12px 24px -10px rgb(15 23 42 / 0.12),
+      0 4px 10px -4px rgb(237 27 36 / 0.06);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-reveal {
+    animation: dormFadeUp 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .stagger-short > * {
+    --stagger-step: 45ms;
+    animation: dormFadeUp 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @supports (animation-delay: calc(sibling-index() * 0.1s)) {
+    .stagger-short > * {
+      animation-delay: calc((sibling-index() - 1) * var(--stagger-step));
+    }
+  }
+
+  @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+    .stagger-short > *:nth-child(1) { animation-delay: 0ms; }
+    .stagger-short > *:nth-child(2) { animation-delay: 45ms; }
+    .stagger-short > *:nth-child(3) { animation-delay: 90ms; }
+    .stagger-short > *:nth-child(4) { animation-delay: 135ms; }
+    .stagger-short > *:nth-child(5) { animation-delay: 180ms; }
+    .stagger-short > *:nth-child(6) { animation-delay: 225ms; }
+  }
+
+  .stagger-card {
+    animation: dormFadeUp 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--stagger-index, 0) * 35ms);
+  }
+
+  .btn-tactile:active:not(:disabled) {
+    scale: 0.98;
+  }
+
+  .loading-bar-sweep {
+    animation: dormShimmer 900ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popover-reveal {
+    transition: opacity 80ms ease-out;
+    translate: none;
+    scale: 1;
+  }
+
+  @starting-style {
+    .popover-reveal {
+      translate: none;
+      scale: 1;
+    }
+  }
 }
