@@ -51,6 +51,8 @@ model Asset {
 
   loans Loan[]
 
+  @@index([status, createdAt])
+  @@index([ownerId, createdAt])
   @@map("assets")
 }
 
@@ -76,6 +78,11 @@ model Loan {
   incidentReports IncidentReport[]
   reviews         Review[]
 
+  @@index([borrowerId, status, createdAt])
+  @@index([ownerId, status, createdAt])
+  @@index([assetId, status])
+  @@index([tierPath, createdAt])
+  @@index([status])
   @@map("loans")
 }
 
@@ -94,6 +101,7 @@ model QcInspection {
   notes             String?
   inspectedAt       DateTime @default(now()) @map("inspected_at")
 
+  @@index([loanId, inspectedAt])
   @@map("qc_inspections")
 }
 
@@ -111,6 +119,9 @@ model IncidentReport {
   resolutionStatus String   @default("OPEN") @map("resolution_status") // OPEN | IN_MEDIATION | RESOLVED | CLEARANCE_LOCKED
   createdAt        DateTime @default(now()) @map("created_at")
 
+  @@index([resolutionStatus, createdAt])
+  @@index([reporterId, createdAt])
+  @@index([loanId, createdAt])
   @@map("incident_reports")
 }
 
@@ -140,6 +151,7 @@ model HelpTicket {
   status       String   @default("DITERIMA") // DITERIMA | DITINDAKLANJUTI | SELESAI
   createdAt    DateTime @default(now()) @map("created_at")
 
+  @@index([reporterId, createdAt])
   @@map("help_tickets")
 }
 

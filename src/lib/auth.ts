@@ -47,11 +47,15 @@ export async function clearSessionCookie() {
   store.delete(SESSION_COOKIE_NAME);
 }
 
-export async function getCurrentUser() {
+export async function getSessionUserId(): Promise<string | null> {
   const store = await cookies();
   const raw = store.get(SESSION_COOKIE_NAME)?.value;
   if (!raw) return null;
-  const userId = verifySignedToken(raw);
+  return verifySignedToken(raw);
+}
+
+export async function getCurrentUser() {
+  const userId = await getSessionUserId();
   if (!userId) return null;
 
   const user = await withPrismaRetry(() =>

@@ -35,11 +35,22 @@ import { CountdownBadge } from "./CountdownBadge";
 import { ModalDialog } from "./ModalDialog";
 import { useAnnouncer } from "./AnnouncerProvider";
 
+export interface DashboardBorrowerLoan {
+  id: string;
+  status: string;
+  tierPath: string;
+  handoverPhotoUrl: string | null;
+  dueTime: string;
+  asset: {
+    name: string;
+  };
+}
+
 interface DashboardCatalogClientProps {
   user: UserSummary;
   demoUsers: UserSummary[];
   initialAssets: AssetDTO[];
-  borrowerLoans: LoanDTO[];
+  borrowerLoans: Array<LoanDTO | DashboardBorrowerLoan>;
   initialSearch?: string;
 }
 

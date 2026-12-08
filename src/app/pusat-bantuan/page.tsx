@@ -1,94 +1,92 @@
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getSessionUserId } from "@/lib/auth";
+import { prisma, withPrismaRetry } from "@/lib/prisma";
+import {
+  FLAT_LOAN_INCLUDE,
+  fetchDemoUsers,
+  serializeHelpTicket,
+  serializeIncident,
+  serializeLoan,
+  serializeUser,
+} from "@/lib/queries";
 import { HelpCenterClient } from "@/components/HelpCenterClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function PusatBantuanPage() {
-  const user = await getCurrentUser();
+  const userId = await getSessionUserId();
+  if (!userId) {
+    redirect("/login");
+  }
+
+  const demoUsers = await fetchDemoUsers();
+  const usersById = new Map(demoUsers.map((u) => [u.id, u]));
+  const user = usersById.get(userId);
   if (!user) {
     redirect("/login");
   }
 
   const isSr = user.role === "SENIOR_RESIDENT" || user.role === "ADMIN";
 
-  const [demoUsers, userLoans, incidents, tickets] = await Promise.all([
-    prisma.user.findMany({
-      orderBy: [{ role: "asc" }, { fullName: "asc" }],
-    }),
-    prisma.loan.findMany({
-      where: { OR: [{ borrowerId: user.id }, { ownerId: user.id }] },
-      orderBy: [{ createdAt: "desc" }],
-      include: {
-        asset: true,
-        borrower: true,
-        owner: true,
-        qcInspections: true,
-        incidentReports: true,
-        reviews: true,
-      },
-    }),
-    prisma.incidentReport.findMany({
-      where: isSr
-        ? {}
-        : {
-            OR: [
-              { reporterId: user.id },
-              { loan: { borrowerId: user.id } },
-              { loan: { ownerId: user.id } },
-            ],
-          },
-      orderBy: [{ createdAt: "desc" }],
-      include: {
-        reporter: {
-          select: {
-            id: true,
-            nim: true,
-            fullName: true,
-            dormBuilding: true,
-            roomNumber: true,
-          },
-        },
-        loan: {
-          include: {
-            asset: true,
-            borrower: true,
-            owner: true,
+  const [userLoans, incidents, tickets] = await Promise.all([
+    withPrismaRetry(() =>
+      prisma.loan.findMany({
+        where: { OR: [{ borrowerId: user.id }, { ownerId: user.id }] },
+        orderBy: [{ createdAt: "desc" }],
+        include: FLAT_LOAN_INCLUDE,
+      })
+    ),
+    withPrismaRetry(() =>
+      prisma.incidentReport.findMany({
+        where: isSr
+          ? {}
+          : {
+              OR: [
+                { reporterId: user.id },
+                { loan: { borrowerId: user.id } },
+                { loan: { ownerId: user.id } },
+              ],
+            },
+        orderBy: [{ createdAt: "desc" }],
+        include: {
+          loan: {
+            select: {
+              id: true,
+              status: true,
+              tierPath: true,
+              borrowerId: true,
+              ownerId: true,
+              asset: {
+                select: {
+                  id: true,
+                  name: true,
+                  category: true,
+                  photoUrl: true,
+                  status: true,
+                },
+              },
+            },
           },
         },
-      },
-    }),
-    prisma.helpTicket.findMany({
-      where: isSr ? {} : { reporterId: user.id },
-      orderBy: [{ createdAt: "desc" }],
-      include: {
-        reporter: {
-          select: {
-            id: true,
-            nim: true,
-            fullName: true,
-            dormBuilding: true,
-            roomNumber: true,
-          },
-        },
-      },
-    }),
+      })
+    ),
+    withPrismaRetry(() =>
+      prisma.helpTicket.findMany({
+        where: isSr ? {} : { reporterId: user.id },
+        orderBy: [{ createdAt: "desc" }],
+      })
+    ),
   ]);
 
   return (
     <HelpCenterClient
-      user={{
-        ...user,
-        createdAt: user.createdAt.toISOString(),
-      } as never}
-      demoUsers={demoUsers.map((u) => ({
-        ...u,
-        createdAt: u.createdAt.toISOString(),
-      }))}
-      userLoans={JSON.parse(JSON.stringify(userLoans))}
-      initialIncidents={JSON.parse(JSON.stringify(incidents))}
-      initialTickets={JSON.parse(JSON.stringify(tickets))}
+      user={serializeUser(user)}
+      demoUsers={demoUsers.map(serializeUser)}
+      userLoans={userLoans.map((loan) => serializeLoan(loan, usersById))}
+      initialIncidents={incidents.map((inc) =>
+        serializeIncident(inc, usersById)
+      )}
+      initialTickets={tickets.map((t) => serializeHelpTicket(t, usersById))}
     />
   );
 }

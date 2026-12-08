@@ -34,6 +34,21 @@ interface AppShellProps {
   onSearchChange?: (q: string) => void;
 }
 
+const EMPTY_COUNTS: NavCounts = {
+  borrowerActive: 0,
+  ownerActions: 0,
+  srQueue: 0,
+  openIncidents: 0,
+};
+
+const NOTIF_CACHE_TTL_MS = 20_000;
+let notifCache: {
+  userId: string;
+  notifications: AppNotification[];
+  counts: NavCounts;
+  fetchedAt: number;
+} | null = null;
+
 function getInitials(fullName: string): string {
   const parts = fullName.trim().split(/\s+/);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
@@ -53,16 +68,16 @@ export function AppShell({
   const router = useRouter();
   const { announce } = useAnnouncer();
 
-  const [notifications, setNotifications] = useState<AppNotification[]>([]);
-  const [counts, setCounts] = useState<NavCounts>({
-    borrowerActive: 0,
-    ownerActions: 0,
-    srQueue: 0,
-    openIncidents: 0,
-  });
+  const [notifications, setNotifications] = useState<AppNotification[]>(() =>
+    notifCache && notifCache.userId === user.id ? notifCache.notifications : []
+  );
+  const [counts, setCounts] = useState<NavCounts>(() =>
+    notifCache && notifCache.userId === user.id ? notifCache.counts : EMPTY_COUNTS
+  );
   const [switching, setSwitching] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
   const [topSearch, setTopSearch] = useState(searchQuery ?? "");
 
   const notifPanelId = useId();
@@ -74,22 +89,55 @@ export function AppShell({
     setTopSearch(searchQuery ?? "");
   }, [searchQuery]);
 
-  const fetchNotifications = useCallback(async () => {
-    try {
-      const res = await fetch("/api/notifications", { cache: "no-store" });
-      if (res.ok) {
-        const data = await res.json();
-        setNotifications(data.notifications ?? []);
-        if (data.counts) setCounts(data.counts);
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
+
+  const fetchNotifications = useCallback(
+    async (force = false) => {
+      if (
+        !force &&
+        notifCache &&
+        notifCache.userId === user.id &&
+        Date.now() - notifCache.fetchedAt < NOTIF_CACHE_TTL_MS
+      ) {
+        setNotifications(notifCache.notifications);
+        setCounts(notifCache.counts);
+        return;
       }
-    } catch {
-      // ignore transient poll errors
-    }
-  }, []);
+
+      try {
+        const res = await fetch("/api/notifications", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          const nextNotifs: AppNotification[] = data.notifications ?? [];
+          const nextCounts: NavCounts = data.counts ?? EMPTY_COUNTS;
+          notifCache = {
+            userId: user.id,
+            notifications: nextNotifs,
+            counts: nextCounts,
+            fetchedAt: Date.now(),
+          };
+          setNotifications(nextNotifs);
+          setCounts(nextCounts);
+        }
+      } catch {
+        // ignore transient poll errors
+      }
+    },
+    [user.id]
+  );
 
   useEffect(() => {
-    void fetchNotifications();
-  }, [fetchNotifications, pathname, user.id]);
+    const userChanged = !notifCache || notifCache.userId !== user.id;
+    void fetchNotifications(userChanged);
+  }, [fetchNotifications, user.id]);
+
+  const handleNavClick = (href: string) => {
+    if (href !== pathname) {
+      setPendingHref(href);
+    }
+  };
 
   // Close popovers cleanly on outside click or Escape
   useEffect(() => {
@@ -164,6 +212,7 @@ export function AppShell({
         body: JSON.stringify({ demoUserId: nextUserId }),
       });
       if (res.ok) {
+        notifCache = null;
         const data = await res.json();
         announce(
           `Beralih ke akun ${data.user.fullName} (${getRoleLabel(
@@ -187,6 +236,7 @@ export function AppShell({
   };
 
   const handleLogout = async () => {
+    notifCache = null;
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
     router.refresh();
@@ -203,6 +253,14 @@ export function AppShell({
 
   return (
     <div className="min-h-dvh flex bg-[#F8FAFC] text-[#0F172A]">
+      {pendingHref ? (
+        <div
+          aria-hidden="true"
+          className="fixed top-0 inset-x-0 z-50 h-0.5 bg-[#FEE2E2] overflow-hidden"
+        >
+          <div className="h-full w-1/2 bg-[#ED1B24] motion-safe:animate-pulse" />
+        </div>
+      ) : null}
       <a
         href="#main-content"
         className="visually-hidden fixed top-3 left-3 z-50 rounded-lg bg-[#0F172A] px-4 py-2 text-sm font-semibold text-white shadow-lg"
@@ -227,12 +285,13 @@ export function AppShell({
         <nav aria-label="Menu Utama" className="flex-1 p-3 space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const active = pathname === item.href;
+            const active = pathname === item.href || pendingHref === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                aria-current={active ? "page" : undefined}
+                onClick={() => handleNavClick(item.href)}
+                aria-current={pathname === item.href ? "page" : undefined}
                 className={`relative flex items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                   active
                     ? "bg-[#FEF2F2] text-[#C41230] font-semibold"
@@ -500,7 +559,11 @@ export function AppShell({
                   type="button"
                   onClick={() => {
                     setSwitcherOpen(false);
-                    setNotifOpen((prev) => !prev);
+                    const nextOpen = !notifOpen;
+                    setNotifOpen(nextOpen);
+                    if (nextOpen) {
+                      void fetchNotifications(true);
+                    }
                   }}
                   aria-expanded={notifOpen}
                   aria-controls={notifPanelId}
@@ -599,12 +662,13 @@ export function AppShell({
           >
             {navItems.map((item) => {
               const Icon = item.icon;
-              const active = pathname === item.href;
+              const active = pathname === item.href || pendingHref === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  aria-current={active ? "page" : undefined}
+                  onClick={() => handleNavClick(item.href)}
+                  aria-current={pathname === item.href ? "page" : undefined}
                   className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
                     active
                       ? "bg-[#FEF2F2] text-[#C41230] border border-[#FECACA]"
@@ -670,12 +734,13 @@ export function AppShell({
         <ul className="grid grid-cols-4 gap-1 pt-1.5">
           {mobileNavItems.map((item) => {
             const Icon = item.icon;
-            const active = pathname === item.href;
+            const active = pathname === item.href || pendingHref === item.href;
             return (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  aria-current={active ? "page" : undefined}
+                  onClick={() => handleNavClick(item.href)}
+                  aria-current={pathname === item.href ? "page" : undefined}
                   className={`relative flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 min-h-[44px] text-[11px] font-semibold transition-colors ${
                     active
                       ? "text-[#C41230] bg-[#FEF2F2]"

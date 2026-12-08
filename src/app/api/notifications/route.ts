@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, withPrismaRetry } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { ACTIVE_ASSET_LOAN_STATUSES } from "@/lib/queries";
 
 export interface AppNotification {
   id: string;
@@ -48,129 +49,115 @@ export async function GET() {
 
     const isSr = user.role === "SENIOR_RESIDENT" || user.role === "ADMIN";
 
-    const [
-      incomingApprovals,
-      ownerDropTasks,
-      ownerConfirmReturns,
-      borrowerPickups,
-      activeLoans,
-      borrowerActiveCount,
-      srQueueCount,
-      openIncidentsCount,
-    ] = await Promise.all([
-      prisma.loan.findMany({
-        where: { ownerId: user.id, status: "MENUNGGU_PERSETUJUAN" },
-        include: { asset: true, borrower: true },
-      }),
-      prisma.loan.findMany({
-        where: { ownerId: user.id, status: "MENUNGGU_DROP_SR" },
-        include: { asset: true },
-      }),
-      prisma.loan.findMany({
-        where: {
-          ownerId: user.id,
-          tierPath: "MANDIRI",
-          status: "SEDANG_DIPINJAM",
-          returnPhotoUrl: { not: null },
-        },
-        include: { asset: true, borrower: true },
-      }),
-      prisma.loan.findMany({
-        where: { borrowerId: user.id, status: "LOLOS_QC_SIAP_DIAMBIL" },
-        include: { asset: true },
-      }),
-      prisma.loan.findMany({
-        where: { borrowerId: user.id, status: "SEDANG_DIPINJAM" },
-        include: { asset: true },
-      }),
-      prisma.loan.count({
-        where: {
-          borrowerId: user.id,
-          status: {
-            in: [
-              "MENUNGGU_PERSETUJUAN",
-              "MENUNGGU_DROP_SR",
-              "LOLOS_QC_SIAP_DIAMBIL",
-              "SEDANG_DIPINJAM",
-              "MENUNGGU_QC_KEMBALI",
-              "BERMASALAH",
-            ],
+    const [relevantLoans, srQueueCount, openIncidentsCount] = await Promise.all([
+      withPrismaRetry(() =>
+        prisma.loan.findMany({
+          where: {
+            OR: [{ ownerId: user.id }, { borrowerId: user.id }],
+            status: { in: [...ACTIVE_ASSET_LOAN_STATUSES] },
           },
-        },
-      }),
+          select: {
+            id: true,
+            ownerId: true,
+            borrowerId: true,
+            tierPath: true,
+            status: true,
+            dueTime: true,
+            returnPhotoUrl: true,
+            asset: { select: { name: true } },
+            borrower: { select: { fullName: true, roomNumber: true } },
+          },
+        })
+      ),
       isSr
-        ? prisma.loan.count({
-            where: {
-              status: { in: ["MENUNGGU_DROP_SR", "MENUNGGU_QC_KEMBALI"] },
-            },
-          })
+        ? withPrismaRetry(() =>
+            prisma.loan.count({
+              where: {
+                status: { in: ["MENUNGGU_DROP_SR", "MENUNGGU_QC_KEMBALI"] },
+              },
+            })
+          )
         : Promise.resolve(0),
       isSr
-        ? prisma.incidentReport.count({
-            where: { resolutionStatus: { not: "RESOLVED" } },
-          })
+        ? withPrismaRetry(() =>
+            prisma.incidentReport.count({
+              where: { resolutionStatus: { not: "RESOLVED" } },
+            })
+          )
         : Promise.resolve(0),
     ]);
 
-    for (const loan of incomingApprovals) {
-      notifications.push({
-        id: `approve-${loan.id}`,
-        title: `Permintaan Pinjam: ${loan.asset.name}`,
-        detail: `${loan.borrower.fullName} (${loan.borrower.roomNumber}) menunggu persetujuan Anda.`,
-        href: "/aset-saya?tab=permintaan",
-        severity: "warning",
-      });
-    }
-
-    for (const loan of ownerDropTasks) {
-      notifications.push({
-        id: `drop-${loan.id}`,
-        title: `Antar ke Pos SR: ${loan.asset.name}`,
-        detail:
-          "Bawa barang elektronik ke Pos Piket SR (16.00 – 20.00 WIB) untuk QC awal.",
-        href: "/aset-saya?tab=permintaan",
-        severity: "warning",
-      });
-    }
-
-    for (const loan of ownerConfirmReturns) {
-      notifications.push({
-        id: `confirm-ret-${loan.id}`,
-        title: `Konfirmasi Pengembalian: ${loan.asset.name}`,
-        detail: `${loan.borrower.fullName} telah mengunggah foto pengembalian.`,
-        href: "/aset-saya?tab=permintaan",
-        severity: "success",
-      });
-    }
-
-    for (const loan of borrowerPickups) {
-      notifications.push({
-        id: `pickup-${loan.id}`,
-        title: `Lolos QC & Siap Diambil: ${loan.asset.name}`,
-        detail:
-          "Silakan ambil di Pos Piket Senior Resident dan konfirmasi pengambilan.",
-        href: "/peminjaman-aktif",
-        severity: "success",
-      });
-    }
-
+    let borrowerActiveCount = 0;
+    let ownerActions = 0;
     const nowMs = Date.now();
-    for (const loan of activeLoans) {
-      const remainingMs = loan.dueTime.getTime() - nowMs;
-      if (remainingMs < 4 * 60 * 60 * 1000) {
-        notifications.push({
-          id: `due-${loan.id}`,
-          title:
-            remainingMs <= 0
-              ? `Terlambat Dikembalikan: ${loan.asset.name}`
-              : `Segera Kembalikan (< 4 Jam): ${loan.asset.name}`,
-          detail:
-            remainingMs <= 0
-              ? "Tenggat pengembalian telah lewat. Segera kembalikan dan unggah bukti foto."
-              : "Batas waktu peminjaman kurang dari 4 jam lagi.",
-          href: "/peminjaman-aktif",
-          severity: "danger",
-        });
+
+    for (const loan of relevantLoans) {
+      if (loan.borrowerId === user.id) {
+        borrowerActiveCount += 1;
+
+        if (loan.status === "LOLOS_QC_SIAP_DIAMBIL") {
+          notifications.push({
+            id: `pickup-${loan.id}`,
+            title: `Lolos QC & Siap Diambil: ${loan.asset.name}`,
+            detail:
+              "Silakan ambil di Pos Piket Senior Resident dan konfirmasi pengambilan.",
+            href: "/peminjaman-aktif",
+            severity: "success",
+          });
+        } else if (loan.status === "SEDANG_DIPINJAM") {
+          const remainingMs = loan.dueTime.getTime() - nowMs;
+          if (remainingMs < 4 * 60 * 60 * 1000) {
+            notifications.push({
+              id: `due-${loan.id}`,
+              title:
+                remainingMs <= 0
+                  ? `Terlambat Dikembalikan: ${loan.asset.name}`
+                  : `Segera Kembalikan (< 4 Jam): ${loan.asset.name}`,
+              detail:
+                remainingMs <= 0
+                  ? "Tenggat pengembalian telah lewat. Segera kembalikan dan unggah bukti foto."
+                  : "Batas waktu peminjaman kurang dari 4 jam lagi.",
+              href: "/peminjaman-aktif",
+              severity: "danger",
+            });
+          }
+        }
+      }
+
+      if (loan.ownerId === user.id) {
+        if (loan.status === "MENUNGGU_PERSETUJUAN") {
+          ownerActions += 1;
+          notifications.push({
+            id: `approve-${loan.id}`,
+            title: `Permintaan Pinjam: ${loan.asset.name}`,
+            detail: `${loan.borrower.fullName} (${loan.borrower.roomNumber}) menunggu persetujuan Anda.`,
+            href: "/aset-saya?tab=permintaan",
+            severity: "warning",
+          });
+        } else if (loan.status === "MENUNGGU_DROP_SR") {
+          ownerActions += 1;
+          notifications.push({
+            id: `drop-${loan.id}`,
+            title: `Antar ke Pos SR: ${loan.asset.name}`,
+            detail:
+              "Bawa barang elektronik ke Pos Piket SR (16.00 – 20.00 WIB) untuk QC awal.",
+            href: "/aset-saya?tab=permintaan",
+            severity: "warning",
+          });
+        } else if (
+          loan.tierPath === "MANDIRI" &&
+          loan.status === "SEDANG_DIPINJAM" &&
+          loan.returnPhotoUrl
+        ) {
+          ownerActions += 1;
+          notifications.push({
+            id: `confirm-ret-${loan.id}`,
+            title: `Konfirmasi Pengembalian: ${loan.asset.name}`,
+            detail: `${loan.borrower.fullName} telah mengunggah foto pengembalian.`,
+            href: "/aset-saya?tab=permintaan",
+            severity: "success",
+          });
+        }
       }
     }
 
@@ -194,11 +181,6 @@ export async function GET() {
         severity: "danger",
       });
     }
-
-    const ownerActions =
-      incomingApprovals.length +
-      ownerDropTasks.length +
-      ownerConfirmReturns.length;
 
     return NextResponse.json({
       notifications,

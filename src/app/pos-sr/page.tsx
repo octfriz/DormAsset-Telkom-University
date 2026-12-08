@@ -1,34 +1,38 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
-import { getCurrentUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getSessionUserId } from "@/lib/auth";
+import { prisma, withPrismaRetry } from "@/lib/prisma";
+import {
+  FLAT_LOAN_INCLUDE,
+  fetchDemoUsers,
+  serializeIncident,
+  serializeLoan,
+  serializeUser,
+} from "@/lib/queries";
 import { AppShell } from "@/components/AppShell";
 import { PosSrClient } from "@/components/PosSrClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function PosSrPage() {
-  const user = await getCurrentUser();
+  const userId = await getSessionUserId();
+  if (!userId) {
+    redirect("/login");
+  }
+
+  const demoUsers = await fetchDemoUsers();
+  const usersById = new Map(demoUsers.map((u) => [u.id, u]));
+  const user = usersById.get(userId);
   if (!user) {
     redirect("/login");
   }
 
-  const demoUsers = await prisma.user.findMany({
-    orderBy: [{ role: "asc" }, { fullName: "asc" }],
-  });
-
   if (user.role !== "SENIOR_RESIDENT" && user.role !== "ADMIN") {
     return (
       <AppShell
-        user={{
-          ...user,
-          createdAt: user.createdAt.toISOString(),
-        } as never}
-        demoUsers={demoUsers.map((u) => ({
-          ...u,
-          createdAt: u.createdAt.toISOString(),
-        }))}
+        user={serializeUser(user)}
+        demoUsers={demoUsers.map(serializeUser)}
         pageTitle="Pos Piket Senior Resident"
         pageSubtitle="Akses Terbatas"
       >
@@ -59,70 +63,48 @@ export default async function PosSrPage() {
   }
 
   const [loans, incidents] = await Promise.all([
-    prisma.loan.findMany({
-      where: { tierPath: "MIDMAN_SR" },
-      orderBy: [{ createdAt: "desc" }],
-      include: {
-        asset: true,
-        borrower: true,
-        owner: true,
-        qcInspections: {
-          orderBy: { inspectedAt: "asc" },
-          include: {
-            srInspector: {
-              select: { id: true, fullName: true, nim: true, roomNumber: true },
+    withPrismaRetry(() =>
+      prisma.loan.findMany({
+        where: { tierPath: "MIDMAN_SR" },
+        orderBy: [{ createdAt: "desc" }],
+        include: FLAT_LOAN_INCLUDE,
+      })
+    ),
+    withPrismaRetry(() =>
+      prisma.incidentReport.findMany({
+        orderBy: [{ createdAt: "desc" }],
+        include: {
+          loan: {
+            select: {
+              id: true,
+              status: true,
+              tierPath: true,
+              borrowerId: true,
+              ownerId: true,
+              asset: {
+                select: {
+                  id: true,
+                  name: true,
+                  category: true,
+                  photoUrl: true,
+                  status: true,
+                },
+              },
             },
           },
         },
-        incidentReports: true,
-        reviews: true,
-      },
-    }),
-    prisma.incidentReport.findMany({
-      orderBy: [{ createdAt: "desc" }],
-      include: {
-        reporter: {
-          select: {
-            id: true,
-            nim: true,
-            fullName: true,
-            dormBuilding: true,
-            roomNumber: true,
-            whatsappNumber: true,
-          },
-        },
-        assignedSr: {
-          select: {
-            id: true,
-            nim: true,
-            fullName: true,
-            dormBuilding: true,
-            roomNumber: true,
-          },
-        },
-        loan: {
-          include: {
-            asset: true,
-            borrower: true,
-            owner: true,
-          },
-        },
-      },
-    }),
+      })
+    ),
   ]);
 
   return (
     <PosSrClient
-      user={{
-        ...user,
-        createdAt: user.createdAt.toISOString(),
-      } as never}
-      demoUsers={demoUsers.map((u) => ({
-        ...u,
-        createdAt: u.createdAt.toISOString(),
-      }))}
-      initialLoans={JSON.parse(JSON.stringify(loans))}
-      initialIncidents={JSON.parse(JSON.stringify(incidents))}
+      user={serializeUser(user)}
+      demoUsers={demoUsers.map(serializeUser)}
+      initialLoans={loans.map((loan) => serializeLoan(loan, usersById))}
+      initialIncidents={incidents.map((inc) =>
+        serializeIncident(inc, usersById)
+      )}
     />
   );
 }
