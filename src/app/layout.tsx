@@ -40,6 +40,18 @@ export const metadata: Metadata = {
     "Quality Check",
   ],
   authors: [{ name: "Dorm Asset Telkom University" }],
+  icons: {
+    icon: [
+      { url: "/icon.svg?v=2", type: "image/svg+xml" },
+      { url: "/icons/icon-32.png?v=2", type: "image/png", sizes: "32x32" },
+      { url: "/icons/icon-192.png?v=2", type: "image/png", sizes: "192x192" },
+      { url: "/favicon.ico?v=2", type: "image/x-icon" },
+    ],
+    shortcut: [{ url: "/favicon.ico?v=2", type: "image/x-icon" }],
+    apple: [
+      { url: "/apple-icon.png?v=2", sizes: "180x180", type: "image/png" },
+    ],
+  },
   openGraph: {
     type: "website",
     locale: "id_ID",
