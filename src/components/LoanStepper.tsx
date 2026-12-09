@@ -181,14 +181,20 @@ export function LoanStepper({
               className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs transition-colors ${cardStyle}`}
             >
               <span
-                className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${circleStyle}`}
+                className={`relative w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${circleStyle}`}
               >
+                {step.state === "current" ? (
+                  <span
+                    aria-hidden="true"
+                    className="motion-safe:animate-ping absolute inset-0 rounded-full bg-[#2563EB] opacity-35"
+                  />
+                ) : null}
                 {step.state === "done" ? (
-                  <Check className="w-3 h-3" aria-hidden="true" />
+                  <Check className="w-3 h-3 relative" aria-hidden="true" />
                 ) : step.state === "current" ? (
-                  <Clock className="w-3 h-3" aria-hidden="true" />
+                  <Clock className="w-3 h-3 relative" aria-hidden="true" />
                 ) : step.state === "error" ? (
-                  <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                  <AlertTriangle className="w-3 h-3 relative" aria-hidden="true" />
                 ) : (
                   step.number
                 )}

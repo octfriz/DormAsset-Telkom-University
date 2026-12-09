@@ -152,7 +152,7 @@ export function LoginView({ demoUsers }: { demoUsers: UserSummary[] }) {
         </div>
       </header>
 
-      <main className="page-reveal flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <main className="page-reveal flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* Left Column: Dorm Asset Info & Tiered Inspection Overview */}
         <section className="lg:col-span-6 space-y-6">
           <div className="space-y-3">
@@ -319,7 +319,7 @@ export function LoginView({ demoUsers }: { demoUsers: UserSummary[] }) {
                         />
                       ) : (
                         <ArrowRight
-                          className="w-4 h-4 text-[#94A3B8] group-hover:text-[#ED1B24] group-hover:translate-x-0.5 transition-all shrink-0"
+                          className="w-4 h-4 text-[#94A3B8] group-hover:text-[#ED1B24] group-hover:translate-x-0.5 transition-all motion-reduce:transform-none shrink-0"
                           aria-hidden="true"
                         />
                       )}

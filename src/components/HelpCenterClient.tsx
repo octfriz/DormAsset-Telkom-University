@@ -195,11 +195,11 @@ export function HelpCenterClient({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="stagger-short grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {SENIOR_RESIDENT_DIRECTORY.map((sr) => (
             <div
               key={sr.building}
-              className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-2"
+              className="dorm-card rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-2"
             >
               <div className="flex items-center gap-2 text-xs font-bold text-[#C41230]">
                 <Building2 className="w-4 h-4" aria-hidden="true" />
@@ -293,10 +293,10 @@ export function HelpCenterClient({
                 setErrorMsg(null);
                 setSuccessMsg(null);
               }}
-              className={`rounded-lg border px-3.5 py-2 text-xs font-semibold ${
+              className={`btn-tactile rounded-lg border px-3.5 py-2 text-xs font-semibold ${
                 mode === "INCIDENT"
                   ? "border-[#ED1B24] bg-[#FEF2F2] text-[#C41230]"
-                  : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]"
+                  : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:bg-white"
               }`}
             >
               Laporkan Insiden Transaksi (Rusak / Hilang / Terlambat)

@@ -13,7 +13,7 @@ export function PageLoadingSkeleton({ title }: { title?: string }) {
         aria-hidden="true"
         className="fixed top-0 inset-x-0 z-50 h-0.5 bg-[#FEE2E2] overflow-hidden"
       >
-        <div className="h-full w-1/2 bg-[#ED1B24] motion-safe:animate-pulse" />
+        <div className="h-full w-1/2 bg-[#ED1B24] loading-bar-sweep" />
       </div>
 
       {/* Desktop Left Sidebar Placeholder */}

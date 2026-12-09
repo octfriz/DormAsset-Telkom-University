@@ -75,7 +75,7 @@ dialog:modal {
   background-color: var(--bg-surface);
   color: var(--text-primary);
   padding: 0;
-  max-inline-size: min(42rem, calc(100dvw - 1.5rem));
+  max-inline-size: calc(100dvw - 1.5rem);
   max-block-size: calc(100dvh - 2rem);
   inline-size: 100%;
   box-shadow: 0 24px 48px -12px rgb(15 23 42 / 0.18), 0 8px 16px -6px rgb(15 23 42 / 0.08);
@@ -89,6 +89,27 @@ dialog:modal {
   dialog:modal {
     opacity: 0;
     transform: translateY(8px) scale(0.985);
+  }
+}
+
+@media (width < 640px) {
+  dialog:modal {
+    margin-block-start: auto;
+    margin-block-end: 0;
+    max-inline-size: 100dvw;
+    max-block-size: 92dvh;
+    border-start-start-radius: 1.125rem;
+    border-start-end-radius: 1.125rem;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  @starting-style {
+    dialog:modal {
+      opacity: 0;
+      transform: translateY(24px);
+    }
   }
 }
 
@@ -198,6 +219,9 @@ dialog::backdrop {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: 0.75rem;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
 }
 
 .data-table {
@@ -249,8 +273,9 @@ dialog::backdrop {
   .data-table tbody tr {
     margin: 0.75rem;
     border: 1px solid var(--border-default);
-    border-radius: 0.625rem;
+    border-radius: 0.75rem;
     background-color: #FFFFFF;
+    box-shadow: 0 2px 8px -2px rgb(15 23 42 / 0.06);
     overflow: hidden;
   }
 
@@ -288,6 +313,8 @@ dialog::backdrop {
 .tab-trigger {
   position: relative;
   flex: none;
+  white-space: nowrap;
+  transition: color 150ms ease;
 }
 
 .tab-trigger[aria-selected="true"] {
@@ -295,11 +322,48 @@ dialog::backdrop {
   font-weight: 600;
 }
 
-.tab-trigger[aria-selected="true"]::after {
+.tab-trigger::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
+  border-block-end: 3px solid transparent;
+  transform: scaleX(0.6);
+  opacity: 0;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease, border-color 150ms ease;
+}
+
+.tab-trigger[aria-selected="true"]::after {
   border-block-end: 3px solid var(--telkom-red);
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.modal-scroll-body {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
+}
+
+.cta-primary {
+  transition:
+    background-color 150ms ease,
+    box-shadow 180ms ease,
+    scale 120ms ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cta-primary:hover:not(:disabled) {
+    box-shadow: 0 8px 18px -6px rgb(237 27 36 / 0.42);
+  }
 }
 
 /* Motion & Micro-interactions (GPU compositor only, reduced-motion safe) */

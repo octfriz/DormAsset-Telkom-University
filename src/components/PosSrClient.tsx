@@ -385,10 +385,15 @@ export function PosSrClient({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {initialQueue.map((loan) => (
+              {initialQueue.map((loan, index) => (
                 <article
                   key={loan.id}
-                  className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-3 flex flex-col justify-between"
+                  style={
+                    {
+                      "--stagger-index": Math.min(index, 5),
+                    } as React.CSSProperties
+                  }
+                  className="stagger-card dorm-card rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-3 flex flex-col justify-between"
                 >
                   <div className="flex items-start gap-3">
                     <img
@@ -423,7 +428,7 @@ export function PosSrClient({
                     <button
                       type="button"
                       onClick={() => openQcModal(loan, "AWAL")}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#ED1B24] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#C41230]"
+                      className="btn-tactile cta-primary inline-flex items-center gap-2 rounded-lg bg-[#ED1B24] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#C41230]"
                     >
                       <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                       <span>Proses QC Awal</span>
@@ -454,12 +459,17 @@ export function PosSrClient({
               </p>
             </div>
           ) : (
-            returnQueue.map((loan) => {
+            returnQueue.map((loan, index) => {
               const initQc = loan.qcInspections.find((q) => q.stage === "AWAL");
               return (
                 <article
                   key={loan.id}
-                  className="rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5 space-y-4"
+                  style={
+                    {
+                      "--stagger-index": Math.min(index, 5),
+                    } as React.CSSProperties
+                  }
+                  className="stagger-card dorm-card rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5 space-y-4"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -479,7 +489,7 @@ export function PosSrClient({
                     <button
                       type="button"
                       onClick={() => openQcModal(loan, "AKHIR")}
-                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#ED1B24] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#C41230] shrink-0"
+                      className="btn-tactile cta-primary inline-flex items-center justify-center gap-2 rounded-lg bg-[#ED1B24] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#C41230] shrink-0"
                     >
                       <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                       <span>Bandingkan &amp; Proses QC Kembali</span>

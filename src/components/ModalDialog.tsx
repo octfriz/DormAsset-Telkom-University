@@ -88,28 +88,32 @@ export function ModalDialog({
         string,
         string
       >)}
-      className={`${maxWidthClass} w-full bg-white text-[#0F172A] border border-[#E2E8F0] rounded-xl shadow-xl`}
+      className={`${maxWidthClass} w-full bg-white text-[#0F172A] border border-[#E2E8F0] rounded-t-2xl sm:rounded-xl shadow-xl`}
     >
-      <div className="flex flex-col max-h-[calc(100dvh-2rem)]">
-        <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] px-5 py-4 bg-white sticky top-0 z-10 rounded-t-xl">
-          <div>
-            <h1 id={titleId} className="text-lg font-bold text-[#0F172A] leading-snug">
+      <div className="flex flex-col max-h-[90dvh] sm:max-h-[calc(100dvh-2rem)]">
+        <div
+          aria-hidden="true"
+          className="sm:hidden mx-auto mt-2.5 mb-0.5 h-1.5 w-11 rounded-full bg-[#CBD5E1] shrink-0"
+        />
+        <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] px-4 sm:px-5 py-3.5 sm:py-4 bg-white sticky top-0 z-10 rounded-t-2xl sm:rounded-t-xl">
+          <div className="min-w-0">
+            <h1 id={titleId} className="text-base sm:text-lg font-bold text-[#0F172A] leading-snug">
               {title}
             </h1>
             {subtitle ? (
-              <p className="text-sm text-[#475569] mt-0.5">{subtitle}</p>
+              <p className="text-xs sm:text-sm text-[#475569] mt-0.5">{subtitle}</p>
             ) : null}
           </div>
           <button
             type="button"
             onClick={handleClose}
             aria-label="Tutup dialog"
-            className="inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white p-2 text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A] shrink-0"
+            className="btn-tactile inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px] p-2 text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A] shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        <div className="modal-scroll-body overflow-y-auto px-4 sm:px-5 py-4">{children}</div>
       </div>
     </dialog>
   );

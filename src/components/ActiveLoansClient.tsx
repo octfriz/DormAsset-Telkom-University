@@ -219,7 +219,7 @@ export function ActiveLoansClient({
         </div>
         <Link
           href="/dashboard"
-          className="inline-flex items-center justify-center rounded-lg bg-[#ED1B24] px-4 py-2 text-sm font-semibold text-white hover:bg-[#C41230] shrink-0"
+          className="btn-tactile cta-primary inline-flex items-center justify-center rounded-lg bg-[#ED1B24] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#C41230] shrink-0"
         >
           Cari Barang Lain
         </Link>
@@ -279,7 +279,7 @@ export function ActiveLoansClient({
             </p>
           </div>
         ) : (
-          displayed.map((loan) => {
+          displayed.map((loan, index) => {
             const isBusy = busyLoanId === loan.id;
             const myReview = loan.reviews.find((r) => r.reviewerId === user.id);
             const initialQc = loan.qcInspections.find((q) => q.stage === "AWAL");
@@ -288,6 +288,15 @@ export function ActiveLoansClient({
               loan.tierPath === "MANDIRI" &&
               loan.status === "SEDANG_DIPINJAM" &&
               !loan.handoverPhotoUrl;
+            const needsReturnPhoto =
+              loan.tierPath === "MANDIRI" &&
+              loan.status === "SEDANG_DIPINJAM" &&
+              Boolean(loan.handoverPhotoUrl) &&
+              !loan.returnPhotoUrl;
+            const needsBorrowerAction =
+              needsHandoverPhoto ||
+              needsReturnPhoto ||
+              loan.status === "LOLOS_QC_SIAP_DIAMBIL";
             const countdownRunning =
               loan.status === "SEDANG_DIPINJAM" &&
               (loan.tierPath === "MIDMAN_SR" || Boolean(loan.handoverPhotoUrl));
@@ -295,7 +304,14 @@ export function ActiveLoansClient({
             return (
               <article
                 key={loan.id}
-                className="rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5 space-y-4"
+                style={
+                  {
+                    "--stagger-index": Math.min(index, 5),
+                  } as React.CSSProperties
+                }
+                className={`stagger-card dorm-card rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5 space-y-4 ${
+                  needsBorrowerAction ? "border-l-4 border-l-[#ED1B24]" : ""
+                }`}
               >
                 {/* Header */}
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -423,7 +439,7 @@ export function ActiveLoansClient({
                           "Barang berhasil diambil dan timer peminjaman dimulai."
                         )
                       }
-                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#059669] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#047857] disabled:opacity-60 shrink-0"
+                      className="btn-tactile inline-flex items-center justify-center gap-2 rounded-lg bg-[#059669] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#047857] disabled:opacity-60 shrink-0"
                     >
                       {isBusy ? (
                         <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />

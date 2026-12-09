@@ -393,13 +393,13 @@ export function AppShell({
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white">
-          <div className="px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/92 backdrop-blur-md">
+          <div className="px-3.5 sm:px-4 lg:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
             {/* Mobile Brand + Title */}
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
               <Link
                 href="/dashboard"
-                className="lg:hidden shrink-0"
+                className="group lg:hidden shrink-0"
                 aria-label="Beranda Dorm Asset"
               >
                 <BrandMark size="sm" />
@@ -409,7 +409,7 @@ export function AppShell({
                   {pageTitle}
                 </p>
                 {pageSubtitle ? (
-                  <p className="hidden sm:block text-xs text-[#64748B] truncate">
+                  <p className="hidden md:block text-xs text-[#64748B] truncate">
                     {pageSubtitle}
                   </p>
                 ) : null}
@@ -417,7 +417,7 @@ export function AppShell({
             </div>
 
             {/* Desktop & Mobile Top Right Controls */}
-            <div className="flex items-center gap-2 sm:gap-2.5 ml-auto">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               {/* Quick Top Search on Desktop */}
               <search className="hidden md:block">
                 <form
@@ -638,7 +638,7 @@ export function AppShell({
                 <Link
                   href="/pusat-bantuan"
                   aria-label="Pusat Bantuan"
-                  className="md:hidden inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white p-2 text-[#334155]"
+                  className="md:hidden inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white min-w-[40px] min-h-[40px] p-2 text-[#334155] hover:bg-[#F8FAFC]"
                 >
                   <HelpCircle className="w-4 h-4" aria-hidden="true" />
                 </Link>
@@ -648,7 +648,7 @@ export function AppShell({
                 type="button"
                 onClick={handleLogout}
                 aria-label="Keluar dari Portal SSO"
-                className="lg:hidden inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white p-2 text-[#334155]"
+                className="lg:hidden inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white min-w-[40px] min-h-[40px] p-2 text-[#334155] hover:bg-[#F8FAFC]"
               >
                 <LogOut className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -691,7 +691,7 @@ export function AppShell({
         {/* Main Content */}
         <main
           id="main-content"
-          className="page-reveal flex-1 px-4 lg:px-6 py-5 pb-24 md:pb-8 max-w-7xl w-full mx-auto space-y-5"
+          className="page-reveal flex-1 px-3.5 sm:px-4 lg:px-6 py-4 sm:py-5 pb-6 max-w-7xl w-full mx-auto space-y-5"
         >
           {user.isClearanceLocked ? (
             <div
@@ -724,12 +724,29 @@ export function AppShell({
 
           {children}
         </main>
+
+        <footer className="border-t border-[#E2E8F0] bg-white/70 px-4 lg:px-6 py-4 pb-24 md:pb-5 text-xs text-[#64748B]">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <p>
+              <strong className="text-[#0F172A]">Dorm Asset</strong> • Asrama Mahasiswa Telkom University
+            </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span>Jalur Mandiri &amp; Pos Piket SR (16.00 – 20.00 WIB)</span>
+              <Link
+                href="/pusat-bantuan"
+                className="font-semibold text-[#C41230] hover:underline"
+              >
+                Pusat Bantuan
+              </Link>
+            </div>
+          </div>
+        </footer>
       </div>
 
       {/* Mobile Bottom Navigation (< 768px) */}
       <nav
         aria-label="Navigasi Bawah"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[#E2E8F0] bg-white mobile-bottom-nav"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[#E2E8F0] bg-white/95 backdrop-blur-md mobile-bottom-nav"
       >
         <ul className="grid grid-cols-4 gap-1 pt-1.5">
           {mobileNavItems.map((item) => {
@@ -741,23 +758,25 @@ export function AppShell({
                   href={item.href}
                   onClick={() => handleNavClick(item.href)}
                   aria-current={pathname === item.href ? "page" : undefined}
-                  className={`relative flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 min-h-[44px] text-[11px] font-semibold transition-colors ${
+                  className={`btn-tactile relative flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 min-h-[46px] text-[11px] font-semibold transition-colors ${
                     active
                       ? "text-[#C41230] bg-[#FEF2F2]"
                       : "text-[#475569] hover:text-[#0F172A]"
                   }`}
                 >
-                  <Icon
-                    className={`w-4 h-4 ${
-                      active ? "text-[#ED1B24]" : "text-[#64748B]"
-                    }`}
-                    aria-hidden="true"
-                  />
-                  {item.badge > 0 ? (
-                    <span className="absolute top-1 right-4 inline-flex items-center justify-center min-w-[16px] h-4 rounded-full bg-[#ED1B24] px-1 text-[9px] font-bold text-white">
-                      {item.badge}
-                    </span>
-                  ) : null}
+                  <span className="relative inline-flex items-center justify-center">
+                    <Icon
+                      className={`w-4 h-4 ${
+                        active ? "text-[#ED1B24]" : "text-[#64748B]"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    {item.badge > 0 ? (
+                      <span className="absolute -top-1.5 -right-2.5 inline-flex items-center justify-center min-w-[16px] h-4 rounded-full bg-[#ED1B24] px-1 text-[9px] font-bold text-white ring-2 ring-white">
+                        {item.badge}
+                      </span>
+                    ) : null}
+                  </span>
                   <span className="truncate max-w-full px-1">{item.label}</span>
                 </Link>
               </li>
